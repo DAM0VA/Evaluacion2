@@ -1,0 +1,60 @@
+import requests
+
+# --- CONFIGURACIÓN ---
+API_KEY = "297a33e209544fd3e623e83a2a29e436"  # Tu clave personal de OpenWeatherMap
+BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
+# ----------------------
+
+def obtener_clima(ciudad):
+    """Obtiene y muestra el clima actual de una ciudad."""
+    url = f"{BASE_URL}?q={ciudad}&appid={API_KEY}&units=metric&lang=es"
+
+    try:
+        respuesta = requests.get(url, timeout=10)
+
+        # Si la respuesta es exitosa (código 200)
+        if respuesta.status_code == 200:
+            datos = respuesta.json()
+
+            # Verificamos que existan los datos esperados
+            if "weather" in datos and "main" in datos:
+                descripcion = datos["weather"][0]["description"].capitalize()
+                temp = datos["main"]["temp"]
+                sensacion = datos["main"]["feels_like"]
+                humedad = datos["main"]["humidity"]
+
+                print(f"\n🌤 Clima actual en {ciudad.capitalize()}: {descripcion}")
+                print(f"🌡 Temperatura: {temp:.2f}°C")
+                print(f"🤔 Sensación térmica: {sensacion:.2f}°C")
+                print(f"💧 Humedad: {humedad}%\n")
+
+            else:
+                print("⚠️ No se encontraron los datos esperados en la respuesta.")
+        elif respuesta.status_code == 404:
+            print("❌ Ciudad no encontrada. Verifica el nombre e intenta nuevamente.")
+        else:
+            print(f"⚠️ Error al obtener los datos. Código: {respuesta.status_code}")
+
+    except requests.exceptions.Timeout:
+        print("⏱ Error: La solicitud a la API tardó demasiado tiempo.")
+    except requests.exceptions.RequestException as e:
+        print(f"⚠️ Error de conexión o de red: {e}")
+
+def main():
+    print("=== CONSULTA DE CLIMA ===")
+    print("Puedes consultar el clima actual de cualquier ciudad.")
+    print("Escribe 's' o 'salir' para terminar el programa.\n")
+
+    while True:
+        ciudad = input("Ingrese el nombre de la ciudad: ").strip()
+        if ciudad.lower() in ("s", "salir"):
+            print("\n👋 Saliendo del programa. ¡Hasta luego!")
+            break
+        elif ciudad == "":
+            print("⚠️ Debes ingresar una ciudad válida.\n")
+            continue
+
+        obtener_clima(ciudad)
+
+if __name__ == "__main__":
+    main()
